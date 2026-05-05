@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مذاكرتي | تحضير شامل BEM و BAC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e17; --card: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.12);
+      --primary: #3b82f6; --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+      --text: #f1f5f9; --muted: #94a3b8; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    
+    /* Header */
+    header { background: linear-gradient(135deg, #1e3a8a, #3b82f6); padding: 1rem; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); }
+    .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .logo { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    nav a { color: #fff; text-decoration: none; font-size: 0.9rem; margin-left: 0.8rem; opacity: 0.9; }
+    nav a:hover { opacity: 1; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 2rem 1rem; background: radial-gradient(circle at 30% 20%, rgba(59,130,246,0.15) 0%, transparent 60%); }
+    .hero h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 1rem; font-size: 0.95rem; }
+    
+    .level-switch { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .level-btn { padding: 0.5rem 1.2rem; background: var(--card); border: 1px solid var(--border); border-radius: 30px; color: var(--text); cursor: pointer; }
+    .level-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Warning */
+    .warning { background: rgba(245,158,11,0.15); border: 1px solid var(--warning); border-radius: 8px; padding: 0.7rem; margin: 1rem auto; max-width: 700px; font-size: 0.85rem; display: flex; gap: 0.5rem; align-items: center; }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.3s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; transition: 0.2s; }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card h3 { color: var(--primary); margin-bottom: 0.3rem; font-size: 1.05rem; }
+    .card .meta { font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0; }
+    .btn { width: 100%; padding: 0.6rem; background: var(--primary); color: #fff; border: none; border-radius: 8px; margin-top: 0.6rem; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 0.5rem; }
+    .btn.success { background: var(--success); }
+    .btn.warning { background: var(--warning); color: #000; }
+
+    /* Quiz/Exam */
+    .exam-box { max-width: 700px; margin: 1.5rem auto; background: var(--card); padding: 1.2rem; border-radius: var(--radius); }
+    .exam-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem; }
+    .timer { font-weight: 700; color: var(--warning); }
+    .question { background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 10px; margin-bottom: 0.8rem; min-height: 80px; display: flex; align-items: center; }
+    .options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .opt { padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .opt:hover { border-color: var(--primary); }
+    .opt.selected { background: rgba(59,130,246,0.2); border-color: var(--primary); }
+    .opt.correct { background: rgba(34,197,94,0.2); border-color: var(--success); }
+    .opt.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); }
+    .opt { pointer-events: auto; }
+    .controls { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+
+    .results { text-align: center; padding: 1.5rem; margin-top: 1rem; background: var(--card); border-radius: var(--radius); display: none; }
+    .results.active { display: block; }
+    .score { font-size: 2.5rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0; }
+
+    /* Lessons */
+    .lesson { background: var(--card); border-radius: 10px; margin-bottom: 0.6rem; overflow: hidden; }
+    .lesson-h { padding: 0.8rem; cursor: pointer; display: flex; justify-content: space-between; font-weight: 600; }
+    .lesson-c { padding: 0 1rem 1rem; display: none; color: var(--muted); }
+    .lesson-c.open { display: block; }
+
+    /* Footer */
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.8rem; margin-top: 3rem; border-top: 1px solid var(--border); }
+
+    /* Error Banner */
+    #error-banner { display: none; background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fff; padding: 0.8rem; border-radius: 8px; margin: 1rem 0; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-content container">
+    <div class="logo">📚 مذاكرتي</div>
+    <nav>
+      <a href="#" onclick="showView('home')">🏠 الرئيسية</a>
+      <a href="#" onclick="showView('lessons')">📖 الملخصات</a>
+      <a href="#" onclick="alert('سيُضاف قريباً')">⚙️ الإعدادات</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div id="error-banner"></div>
+
+  <!-- HOME VIEW -->
+  <div id="view-home" class="view active">
+    <div class="hero">
+      <h1>تحضير شامل لـ BEM و BAC (2008-2025)</h1>
+      <p>تمارين سريعة، امتحانات تجريبية، وملخصات موثقة.</p>
+      <div class="level-switch">
+        <button class="level-btn active" onclick="setLevel('bem', this)">السنة الرابعة متوسط</button>
+        <button class="level-btn" onclick="setLevel('bac', this)">الباكالوريا</button>
+      </div>
+      <div class="warning">⚠️ الموقع أداة مساعدة فقط. المراجعة النهائية تكون مع أستاذك والكتاب المدرسي.</div>
+    </div>
+    <h2 style="text-align:center; margin:1rem 0 0.5rem;">اختر مادة للبدء</h2>
+    <div class="grid" id="subjectsGrid"></div>
+  </div>
+
+  <!-- PRACTICE VIEW -->
+  <div id="view-practice" class="view">
+    <div class="exam-box">
+      <div class="exam-header">
+        <span id="pSubject">المادة</span>
+        <span id="pProgress">0/0</span>
+      </div>
+      <div class="question" id="pQuestion">...</div>
+      <div class="options" id="pOptions"></div>
+      <div class="controls">
+        <button class="btn success" onclick="checkPractice()">✅ تحقق</button>
+        <button class="btn" onclick="nextPractice()" style="display:none;">التالي ➡️</button>
+        <button class="btn secondary" onclick="showView('home')">🏠 العودة للرئيسية</button>
+      </div>
+    </div>
+    <div class="results" id="pResults">
+      <h3>✅ انتهيت!</h3>
+      <div class="score" id="pScore">0/0</div>
+      <button class="btn" onclick="restartPractice()">🔄 إعادة المحاولة</button>
+      <button class="btn secondary" onclick="showView('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <!-- MOCK EXAM VIEW -->
+  <div id="view-mock" class="view">
+    <div class="exam-box">
+      <div class="exam-header">
+        <span id="mSubject">امتحان تجريبي</span>
+        <span class="timer" id="mTimer">60:00</span>
+      </div>
+      <div class="question" id="mQuestion">...</div>
+      <div class="options" id="mOptions"></div>
+      <div class="controls">
+        <button class="btn warning" onclick="submitMock()">📤 إنهاء وتسليم</button>
+        <button class="btn secondary" onclick="showView('home')">🏠 العودة للرئيسية</button>
+      </div>
+    </div>
+    <div class="results" id="mResults">
+      <h3>🎓 النتيجة</h3>
+      <div class="score" id="mScore">0/20</div>
+      <p id="mFeedback"></p>
+      <button class="btn" onclick="restartMock()">🔄 امتحان جديد</button>
+      <button class="btn secondary" onclick="showView('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <!-- LESSONS VIEW -->
+  <div id="view-lessons" class="view">
+    <h2 style="text-align:center; margin-bottom:1rem;">📖 ملخصات ودروس</h2>
+    <div id="lessonsContainer"></div>
+    <button class="btn secondary" onclick="showView('home')" style="max-width:200px; margin:1rem auto; display:block;">🏠 العودة للرئيسية</button>
+  </div>
+</main>
+
+<footer>© 2026 مذاكرتي | منصة تعليمية مجانية • لا نجمع أي بيانات شخصية</footer>
+
+<script>
+// ===== بيانات مبدئية (مكتملة هيكلياً لمنع الأخطاء) =====
+const CONTENT = {
+  bem: {
+    subjects: [
+      { id: 'math', name: 'رياضيات', icon: '🔢', count: 15 },
+      { id: 'arabic', name: 'لغة عربية', icon: '📖', count: 12 },
+      { id: 'french', name: 'فرنسية', icon: '🇫🇷', count: 10 },
+      { id: 'science', name: 'علوم طبيعية', icon: '🔬', count: 14 },
+      { id: 'history', name: 'تاريخ وجغرافيا', icon: '🌍', count: 12 },
+      { id: 'islamic', name: 'تربية إسلامية', icon: '🕌', count: 10 }
+    ],
+    lessons: {
+      math: [{t:'المعادلات', c:'أس + ب = جـ → س = (جـ-ب)/أ. مثال: 2س+3=7 → س=2.'}],
+      arabic: [{t:'الإعراب', c:'الفاعل مرفوع، المفعول به منصوب. مثال: كتبَ الطالبُ الدرسَ.'}]
+    },
+    questions: {
+      math: [
+        {q:"ما ناتج: 3² + √16 ؟", o:["7","10","13","25"], c:2, e:"9+4=13", src:"BEM 2022"},
+        {q:"إذا س=4، فما 2س+5؟", o:["9","11","13","15"], c:2, e:"8+5=13", src:"كتاب 4 متوسط"},
+        {q:"ما الم.م.م لـ 6 و 8؟", o:["12","18","24","48"], c:2, e:"24 هو أول مضاعف مشترك", src:"BEM 2018"}
+      ],
+      arabic: [
+        {q:"ما إعراب 'الطالب' في: نجح الطالبُ؟", o:["فاعل مرفوع","مفعول منصوب","مبتدأ","خبر"], c:0, e:"فاعل للفعل نجح", src:"كتاب اللغة"},
+        {q:"نوع جملة: العلمُ نورٌ؟", o:["فعلية","اسمية","شرطية","نافية"], c:1, e:"بدأت باسم", src:"نموذج ولائي"}
+      ],
+      french: [{q:"Il ___ à l'école.", o:["va","vas","vont","allez"], c:0, e:"Verbe aller / il", src:"BEM Français"}],
+      science: [{q:"الغاز المستهلك في التنفس؟", o:["أكسجين","ثاني أكسيد الكربون","نيتروجين","هيدروجين"], c:0, e:"نستهلك O2 و نطرح CO2", src:"كتاب العلوم"}],
+      history: [{q:"سنة اندلاع الثورة الجزائرية؟", o:["1952","1954","1956","1962"], c:1, e:"1 نوفمبر 1954", src:"تاريخ 4 متوسط"}],
+      islamic: [{q:"أول آية نزلت؟", o:["اقرأ باسم ربك","يا أيها المدثر","يا أيها المزمل","بسم الله"], c:0, e:"سورة العلق آية 1", src:"تربية إسلامية"}]
+    }
+  },
+  bac: {
+    subjects: [
+      { id: 'math', name: 'رياضيات', icon: '📐', count: 20 },
+      { id: 'physics', name: 'فيزياء', icon: '⚛️', count: 18 },
+      { id: 'philosophy', name: 'فلسفة', icon: '💭', count: 15 },
+      { id: 'history', name: 'تاريخ', icon: '📜', count: 16 }
+    ],
+    lessons: {
+      math: [{t:'المشتقات', c:'مشتقة سⁿ = ن.سⁿ⁻¹. مثال: (س³)\' = 3س².'}],
+      physics: [{t:'الشغل والطاقة', c:'W = F.d.cosθ. الوحدة: جول (J).'}]
+    },
+    questions: {
+      math: [{q:"مشتقة ف(س)=س³-2س+1؟", o:["3س²-2","س²-2","3س-2","س³-2"], c:0, e:"قوة تنزل وتطرح 1", src:"BAC 2023"}],
+      physics: [{q:"وحدة الشغل؟", o:["نيوتن","جول","واط","باسكال"], c:1, e:"الجول وحدة الطاقة والشغل", src:"فيزياء 3 ثانوي"}],
+      philosophy: [{q:"قائل: أنا أفكر إذن أنا موجود؟", o:["أرسطو","ديكارت","كانط","هيجل"], c:1, e:"رينيه ديكارت", src:"فلسفة BAC"}],
+      history: [{q:"سنة استقلال الجزائر؟", o:["1954","1960","1962","1965"], c:2, e:"5 يوليو 1962", src:"تاريخ 3 ثانوي"}]
+    }
+  }
+};
+
+// ===== حالة التطبيق =====
+let currentLevel = 'bem';
+let pQs = [], pIdx = 0, pScore = 0, pAns = [];
+let mQs = [], mIdx = 0, mAns = [], mTimer = null, mTime = 3600;
+
+// ===== وظائف التنقل والعرض =====
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${id}`).classList.add('active');
+  if(id === 'home') renderSubjects();
+  if(id === 'lessons') renderLessons();
+}
+
+function setLevel(level, btn) {
+  currentLevel = level;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSubjects();
+}
+
+function renderSubjects() {
+  const grid = document.getElementById('subjectsGrid');
+  grid.innerHTML = '';
+  CONTENT[currentLevel].subjects.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3>${s.icon} ${s.name}</h3>
+      <div class="meta">📚 ${s.count} سؤال + تمارين</div>
+      <button class="btn" onclick="startPractice('${s.id}')">📝 تمارين سريعة</button>
+      <button class="btn secondary" onclick="startMock('${s.id}')">🎓 امتحان تجريبي</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderLessons() {
+  const box = document.getElementById('lessonsContainer');
+  box.innerHTML = '';
+  const lessons = CONTENT[currentLevel].lessons;
+  if(!lessons || Object.keys(lessons).length === 0) {
+    box.innerHTML = '<p style="text-align:center;color:var(--muted);">جاري إضافة الملخصات...</p>';
+    return;
+  }
+  Object.values(lessons).flat().forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'lesson';
+    div.innerHTML = `<div class="lesson-h" onclick="this.nextElementSibling.classList.toggle('open')">${l.t} <span>▼</span></div><div class="lesson-c">${l.c}</div>`;
+    box.appendChild(div);
+  });
+}
+
+// ===== تمارين سريعة =====
+function startPractice(subj) {
+  pQs = [...(CONTENT[currentLevel].questions[subj] || [])];
+  if(pQs.length === 0) { alert('⚠️ لم تُضف أسئلة لهذه المادة بعد. سأضيفها قريباً!'); return; }
+  pQs.sort(() => Math.random() - 0.5);
+  pIdx = 0; pScore = 0; pAns = [];
+  document.getElementById('pSubject').textContent = CONTENT[currentLevel].subjects.find(s=>s.id===subj).name;
+  showView('practice');
+  loadPractice();
+}
+
+function loadPractice() {
+  const q = pQs[pIdx];
+  document.getElementById('pQuestion').innerHTML = `<strong>س${pIdx+1}:</strong> ${q.q}<br><small style="color:var(--muted); display:block; margin-top:4px;">📖 ${q.src}</small>`;
+  const opts = document.getElementById('pOptions');
+  opts.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.textContent = opt;
+    div.onclick = () => { opts.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected')); div.classList.add('selected'); pAns[pIdx]=i; };
+    opts.appendChild(div);
+  });
+  document.getElementById('pProgress').textContent = `${pIdx+1}/${pQs.length}`;
+  document.querySelector('#view-practice .btn.success').style.display = 'inline-block';
+  document.querySelector('#view-practice .btn').style.display = 'none'; // next
+  document.getElementById('pResults').classList.remove('active');
+}
+
+function checkPractice() {
+  if(pAns[pIdx] === undefined) return alert('اختر إجابة أولاً');
+  const q = pQs[pIdx];
+  const opts = document.getElementById('pOptions').children;
+  Array.from(opts).forEach((el, i) => {
+    if(i === q.c) el.classList.add('correct');
+    else if(i === pAns[pIdx] && i !== q.c) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const exp = document.createElement('div');
+  exp.style.cssText = 'margin-top:8px;padding:8px;background:rgba(34,197,94,0.1);border-radius:6px;font-size:0.9rem;';
+  exp.innerHTML = `<strong>✅ الشرح:</strong> ${q.e}`;
+  document.getElementById('pOptions').appendChild(exp);
+  if(pAns[pIdx] === q.c) pScore++;
+  document.querySelector('#view-practice .btn.success').style.display = 'none';
+  document.querySelector('#view-practice .btn').style.display = 'inline-block';
+}
+
+function nextPractice() {
+  pIdx++;
+  if(pIdx >= pQs.length) {
+    document.getElementById('pScore').textContent = `${pScore}/${pQs.length}`;
+    document.getElementById('pResults').classList.add('active');
+  } else loadPractice();
+}
+
+function restartPractice() { document.getElementById('pResults').classList.remove('active'); pIdx=0; pScore=0; pAns=[]; loadPractice(); }
+
+// ===== امتحان تجريبي =====
+function startMock(subj) {
+  mQs = [...(CONTENT[currentLevel].questions[subj] || [])];
+  if(mQs.length === 0) { alert('⚠️ لا توجد أسئلة كافية بعد. جرب مادة أخرى.'); return; }
+  // خلط واختيار 20 أو المتاح
+  mQs.sort(() => Math.random() - 0.5);
+  mQs = mQs.slice(0, Math.min(20, mQs.length));
+  mIdx = 0; mAns = []; mTime = 3600;
+  document.getElementById('mSubject').textContent = `امتحان: ${CONTENT[currentLevel].subjects.find(s=>s.id===subj).name}`;
+  showView('mock');
+  loadMock();
+  startMockTimer();
+}
+
+function startMockTimer() {
+  clearInterval(mTimer);
+  const el = document.getElementById('mTimer');
+  mTimer = setInterval(() => {
+    mTime--;
+    el.textContent = `${Math.floor(mTime/60).toString().padStart(2,'0')}:${(mTime%60).toString().padStart(2,'0')}`;
+    if(mTime <= 0) { clearInterval(mTimer); submitMock(); }
+  }, 1000);
+}
+
+function loadMock() {
+  const q = mQs[mIdx];
+  document.getElementById('mQuestion').innerHTML = `<strong>س${mIdx+1}:</strong> ${q.q}`;
+  const opts = document.getElementById('mOptions');
+  opts.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.textContent = opt;
+    div.onclick = () => { opts.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected')); div.classList.add('selected'); mAns[mIdx]=i; };
+    opts.appendChild(div);
+  });
+}
+
+function submitMock() {
+  clearInterval(mTimer);
+  let sc = 0;
+  mQs.forEach((q, i) => { if(mAns[i] === q.c) sc++; });
+  document.getElementById('mScore').textContent = `${sc}/${mQs.length}`;
+  const pct = Math.round((sc/mQs.length)*100);
+  document.getElementById('mFeedback').textContent = pct >= 70 ? '👍 أداء جيد! راجع الأخطاء فقط.' : '📚 يحتاج لمراجعة، لا تيأس.';
+  document.getElementById('mResults').classList.add('active');
+}
+
+function restartMock() { document.getElementById('mResults').classList.remove('active'); startMock(document.getElementById('mSubject').textContent.split(': ')[1]); }
+
+// ===== حماية من الأخطاء =====
+window.onerror = function(msg, url, line, col, error) {
+  const banner = document.getElementById('error-banner');
+  banner.style.display = 'block';
+  banner.innerHTML = `⚠️ حدث خطأ تقني. يرجى تحديث الصفحة أو مراسلتنا.<br><small>${msg}</small>`;
+  console.error('خطأ:', error);
+};
+</script>
+</body>
+</html>
